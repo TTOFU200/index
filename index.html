@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เช็คอินพนักงาน</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      color: #333;
+      text-align: center;
+    }
+
+    h1 { margin-bottom: 10px; }
+    p { margin-bottom: 30px; font-size: 1.1rem; }
+
+    button {
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      color: #fff;
+      background-color: #007bff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+      transform: translateY(-2px);
+    }
+
+    .container {
+      background-color: rgba(255,255,255,0.8);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ระบบเช็คอินพนักงาน</h1>
+    <p>กดปุ่มด้านล่างเพื่อเช็คอินด้วย GPS ของคุณ</p>
+    <button onclick="sendLocation()">📍 เช็คอินตอนนี้</button>
+  </div>
+
+  <script>
+    const officeLat = 8.07651;
+    const officeLng = 98.91552;
+    const radius = 200; // เมตร
+
+    function getDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const toRad = (x) => x * Math.PI / 180;
+      const φ1 = toRad(lat1);
+      const φ2 = toRad(lat2);
+      const Δφ = toRad(lat2 - lat1);
+      const Δλ = toRad(lon2 - lon1);
+      const a = Math.sin(Δφ/2)**2 + Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)**2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    function sendLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+          let lat = position.coords.latitude;
+          let lng = position.coords.longitude;
+          let distance = getDistance(lat, lng, officeLat, officeLng);
+
+          if (distance <= radius) {
+            // ส่งค่าไป Google Form
+            let formURL = "https://docs.google.com/forms/d/e/1FAIpQLSfS72tj4aPQo8tU5SxO8o7jHVSI_fWE_0IDfrbTBEAAGdeTQw/viewform?usp=pp_url"
+                        + "&entry.1084873515=" + lat + "," + lng;
+            window.location.href = formURL;
+          } else {
+            alert("คุณอยู่นอกพื้นที่ที่กำหนด (200 เมตร) ไม่สามารถเช็คอินได้");
+          }
+        }, function(error){
+          alert("ไม่สามารถเข้าถึง GPS ได้: " + error.message);
+        });
+      } else {
+        alert("เบราว์เซอร์ไม่รองรับ GPS");
+      }
+    }
+  </script>
+</body>
+</html>
